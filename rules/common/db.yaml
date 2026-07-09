@@ -1,0 +1,67 @@
+- id: DB-001
+  title: MySQL root 원격
+  module: database
+  severity: High
+  description: MySQL root 원격 접속 금지
+  remediation: bind-address 127.0.0.1 설정
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  command: grep -r bind-address /etc/mysql/ 2>/dev/null | head -1
+  expect:
+    regex: 127.0.0.1|localhost
+- id: DB-002
+  title: PostgreSQL trust
+  module: database
+  severity: High
+  description: PostgreSQL trust 인증 제거
+  remediation: pg_hba.conf md5/scram 설정
+  references: *id001
+  command: grep -r trust /etc/postgresql/ 2>/dev/null | grep -v '^#' | wc -l
+  expect:
+    equals: '0'
+- id: DB-003
+  title: Oracle Listener
+  module: database
+  severity: High
+  description: Oracle Listener 보안 설정
+  remediation: listener.ora PASSWORD 설정
+  references: *id001
+  manual: true
+- id: DB-004
+  title: ClickHouse
+  module: database
+  severity: Medium
+  description: ClickHouse 인증 설정
+  remediation: users.xml password 설정
+  references: *id001
+  manual: true
+- id: DB-005
+  title: MongoDB 인증
+  module: database
+  severity: High
+  description: MongoDB 인증 활성화
+  remediation: authorization enabled
+  references: *id001
+  command: grep -r authorization /etc/mongod.conf 2>/dev/null | head -1
+  expect:
+    regex: enabled|true
+- id: DB-006
+  title: Redis 인증
+  module: database
+  severity: High
+  description: Redis requirepass 설정
+  remediation: requirepass 설정
+  references: *id001
+  command: grep -E '^requirepass' /etc/redis/redis.conf 2>/dev/null
+  expect:
+    regex: requirepass
+- id: DB-007
+  title: Elasticsearch 인증
+  module: database
+  severity: High
+  description: Elasticsearch 인증/X-Pack 설정
+  remediation: xpack.security.enabled true
+  references: *id001
+  manual: true

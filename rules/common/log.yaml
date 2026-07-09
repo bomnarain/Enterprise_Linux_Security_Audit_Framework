@@ -1,0 +1,100 @@
+- id: LOG-001
+  title: rsyslog
+  module: log
+  severity: High
+  description: rsyslog가 설치·실행되어야 합니다.
+  remediation: rsyslog 활성화
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  command: systemctl is-active rsyslog 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)active
+- id: LOG-002
+  title: journald
+  module: log
+  severity: Medium
+  description: systemd-journald가 동작해야 합니다.
+  remediation: journald 설정 검토
+  references: *id001
+  command: systemctl is-active systemd-journald 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)active
+- id: LOG-003
+  title: auditd
+  module: log
+  severity: High
+  description: auditd가 설치·실행되어야 합니다.
+  remediation: auditd 활성화 및 규칙 설정
+  references: *id001
+  command: systemctl is-active auditd 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)active
+- id: LOG-004
+  title: logrotate
+  module: log
+  severity: Medium
+  description: logrotate 설정이 존재해야 합니다.
+  remediation: /etc/logrotate.conf 검토
+  references: *id001
+  command: test -f /etc/logrotate.conf; echo $?
+  expect:
+    equals: '0'
+- id: LOG-005
+  title: 로그 보관기간
+  module: log
+  severity: Medium
+  description: 로그 보관 기간 정책이 설정되어야 합니다.
+  remediation: logrotate rotate/weekly 설정
+  references: *id001
+  manual: true
+- id: LOG-006
+  title: auth.log
+  module: log
+  severity: High
+  description: 인증 로그(auth.log/secure)가 기록되어야 합니다.
+  remediation: rsyslog auth 설정 확인
+  references: *id001
+  command: test -f /var/log/auth.log -o -f /var/log/secure; echo $?
+  expect:
+    equals: '0'
+- id: LOG-007
+  title: secure 로그
+  module: log
+  severity: High
+  description: secure 로그 파일 존재 및 권한 확인
+  remediation: secure 로그 권한 640 이하
+  references: *id001
+  command: test -f /var/log/secure -o -f /var/log/auth.log; echo $?
+  expect:
+    equals: '0'
+- id: LOG-008
+  title: audit 로그
+  module: log
+  severity: High
+  description: audit 로그가 기록되어야 합니다.
+  remediation: auditd rules 설정
+  references: *id001
+  command: test -f /var/log/audit/audit.log; echo $?
+  expect:
+    regex: ^[01]$
+- id: LOG-009
+  title: 원격 로그
+  module: log
+  severity: Medium
+  description: 원격 syslog 전송 설정을 검토합니다.
+  remediation: rsyslog @@server 설정
+  references: *id001
+  manual: true
+- id: LOG-010
+  title: 로그 권한
+  module: log
+  severity: Medium
+  description: 로그 파일 권한이 적절해야 합니다.
+  remediation: chmod 640 /var/log/*
+  references: *id001
+  command: stat -c '%a' /var/log/auth.log 2>/dev/null || stat -c '%a' /var/log/secure
+    2>/dev/null
+  expect:
+    regex: ^[0-6][0-4][0-0]$

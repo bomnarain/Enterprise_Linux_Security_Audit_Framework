@@ -1,0 +1,13 @@
+name: kubernetes
+description: Kubernetes 노드 보안 진단 프로파일
+modules:
+  - account
+  - filesystem
+  - network
+  - kernel
+  - service
+  - log
+  - package
+  - cron
+  - container
+  - cloud

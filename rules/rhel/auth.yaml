@@ -1,0 +1,10 @@
+- id: AUTH-008
+  title: 패스워드 복잡도
+  module: account
+  severity: High
+  description: RHEL/Rocky는 /etc/pam.d/system-auth에 pam_pwquality가 설정되어야 합니다.
+  remediation: |
+    /etc/pam.d/system-auth에 pam_pwquality.so 설정
+  command: grep -E 'pam_pwquality|pam_cracklib' /etc/pam.d/system-auth 2>/dev/null
+  expect:
+    regex: pam_pwquality|pam_cracklib

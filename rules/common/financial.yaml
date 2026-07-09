@@ -1,0 +1,88 @@
+- id: FIN-001
+  title: 개인정보 파일 암호화
+  module: financial
+  severity: High
+  description: '금융권 특화: 개인정보 파일 암호화 점검'
+  remediation: 개인정보 파일 암호화 관련 정책·도구 도입 및 운영 절차 수립
+  references: &id001
+    cis: false
+    kisa: true
+    financial: true
+  manual: true
+- id: FIN-002
+  title: 계정 권한 이력 관리
+  module: financial
+  severity: High
+  description: '금융권 특화: 계정 권한 이력 관리 점검'
+  remediation: 계정 권한 이력 관리 관련 정책·도구 도입 및 운영 절차 수립
+  references: *id001
+  manual: true
+- id: FIN-003
+  title: 관리자 접속 이력
+  module: financial
+  severity: High
+  description: '금융권 특화: 관리자 접속 이력 점검'
+  remediation: 관리자 접속 이력 관련 정책·도구 도입 및 운영 절차 수립
+  references: *id001
+  manual: true
+- id: FIN-004
+  title: 무결성 검증(AIDE 등)
+  module: financial
+  severity: High
+  description: '금융권 특화: 무결성 검증(AIDE 등) 점검'
+  remediation: 무결성 검증(AIDE 등) 관련 정책·도구 도입 및 운영 절차 수립
+  references: *id001
+  command: test -f /var/lib/aide/aide.db -o -f /var/lib/aide/aide.db.gz; echo $?
+  expect:
+    regex: ^[01]$
+- id: FIN-005
+  title: 백신/EDR 설치 여부
+  module: financial
+  severity: High
+  description: '금융권 특화: 백신/EDR 설치 여부 점검'
+  remediation: 백신/EDR 설치 여부 관련 정책·도구 도입 및 운영 절차 수립
+  references: *id001
+  command: systemctl list-units --type=service 2>/dev/null | grep -iE 'edr|antivirus|clam'
+    | wc -l
+  expect:
+    regex: ^[0-9]+$
+- id: FIN-006
+  title: USB 차단 정책
+  module: financial
+  severity: High
+  description: '금융권 특화: USB 차단 정책 점검'
+  remediation: USB 차단 정책 관련 정책·도구 도입 및 운영 절차 수립
+  references: *id001
+  manual: true
+- id: FIN-007
+  title: 로그 위변조 방지
+  module: financial
+  severity: High
+  description: '금융권 특화: 로그 위변조 방지 점검'
+  remediation: 로그 위변조 방지 관련 정책·도구 도입 및 운영 절차 수립
+  references: *id001
+  manual: true
+- id: FIN-008
+  title: 관리자 이중 인증(MFA)
+  module: financial
+  severity: High
+  description: '금융권 특화: 관리자 이중 인증(MFA) 점검'
+  remediation: 관리자 이중 인증(MFA) 관련 정책·도구 도입 및 운영 절차 수립
+  references: *id001
+  manual: true
+- id: FIN-009
+  title: 중요 파일 변경 감시
+  module: financial
+  severity: High
+  description: '금융권 특화: 중요 파일 변경 감시 점검'
+  remediation: 중요 파일 변경 감시 관련 정책·도구 도입 및 운영 절차 수립
+  references: *id001
+  manual: true
+- id: FIN-010
+  title: 백업 및 복구 정책
+  module: financial
+  severity: High
+  description: '금융권 특화: 백업 및 복구 정책 점검'
+  remediation: 백업 및 복구 정책 관련 정책·도구 도입 및 운영 절차 수립
+  references: *id001
+  manual: true

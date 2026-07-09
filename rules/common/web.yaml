@@ -1,0 +1,103 @@
+- id: WEB-001
+  title: Apache ServerTokens
+  module: web
+  severity: Medium
+  description: ServerTokens Prod 설정
+  remediation: ServerTokens Prod
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  command: grep -ri ServerTokens /etc/apache2/ /etc/httpd/ 2>/dev/null | grep -v '#'
+    | head -1
+  expect:
+    regex: Prod
+- id: WEB-002
+  title: ServerSignature
+  module: web
+  severity: Medium
+  description: ServerSignature Off 설정
+  remediation: ServerSignature Off
+  references: *id001
+  command: grep -ri ServerSignature /etc/apache2/ /etc/httpd/ 2>/dev/null | grep -v
+    '#' | head -1
+  expect:
+    regex: 'Off'
+- id: WEB-003
+  title: Directory Listing
+  module: web
+  severity: High
+  description: 디렉터리 리스팅 비활성화
+  remediation: Options -Indexes
+  references: *id001
+  command: grep -ri Indexes /etc/apache2/ /etc/httpd/ 2>/dev/null | grep -v '#' |
+    head -1
+  expect:
+    regex: -Indexes|None
+- id: WEB-004
+  title: TLS1.0
+  module: web
+  severity: High
+  description: TLS 1.0 비활성화
+  remediation: SSLProtocol -TLSv1
+  references: *id001
+  command: grep -ri SSLProtocol /etc/apache2/ /etc/nginx/ /etc/httpd/ 2>/dev/null
+    | head -1
+  expect:
+    not_contains: 'TLSv1 '
+- id: WEB-005
+  title: TLS1.1
+  module: web
+  severity: High
+  description: TLS 1.1 비활성화
+  remediation: SSLProtocol -TLSv1.1
+  references: *id001
+  command: grep -ri SSLProtocol /etc/apache2/ /etc/nginx/ /etc/httpd/ 2>/dev/null
+    | head -1
+  expect:
+    not_contains: TLSv1.1
+- id: WEB-006
+  title: SSL Cipher
+  module: web
+  severity: High
+  description: 강력한 SSL Cipher 설정
+  remediation: HIGH:!aNULL:!MD5
+  references: *id001
+  command: grep -ri SSLCipherSuite /etc/apache2/ /etc/nginx/ /etc/httpd/ 2>/dev/null
+    | head -1
+  expect:
+    regex: .
+- id: WEB-007
+  title: HSTS
+  module: web
+  severity: Medium
+  description: HSTS 헤더 설정
+  remediation: Header always set Strict-Transport-Security
+  references: *id001
+  manual: true
+- id: WEB-008
+  title: HTTP Header
+  module: web
+  severity: Medium
+  description: 보안 HTTP 헤더 설정
+  remediation: X-Frame-Options, X-Content-Type-Options
+  references: *id001
+  manual: true
+- id: WEB-009
+  title: PHP expose_php
+  module: web
+  severity: Medium
+  description: expose_php Off
+  remediation: php.ini expose_php = Off
+  references: *id001
+  command: grep -r expose_php /etc/php* 2>/dev/null | grep -v ';' | head -1
+  expect:
+    regex: 'Off'
+- id: WEB-010
+  title: Tomcat Manager
+  module: web
+  severity: High
+  description: Tomcat Manager 기본 계정 제거
+  remediation: tomcat-users.xml 검토
+  references: *id001
+  manual: true

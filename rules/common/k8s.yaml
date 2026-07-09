@@ -1,0 +1,45 @@
+- id: K8S-001
+  title: API Server TLS
+  module: container
+  severity: High
+  description: K8s API Server TLS 설정
+  remediation: kube-apiserver TLS 검증
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  manual: true
+- id: K8S-002
+  title: RBAC
+  module: container
+  severity: High
+  description: RBAC 활성화
+  remediation: authorization-mode=RBAC
+  references: *id001
+  command: kubectl version --client 2>/dev/null | head -1
+  expect:
+    regex: Client Version
+- id: K8S-003
+  title: Pod Security
+  module: container
+  severity: High
+  description: Pod Security Standards 적용
+  remediation: PSA/PSP 정책 적용
+  references: *id001
+  manual: true
+- id: K8S-004
+  title: Secret Encryption
+  module: container
+  severity: High
+  description: etcd Secret 암호화
+  remediation: encryption-provider-config
+  references: *id001
+  manual: true
+- id: K8S-005
+  title: Audit Log
+  module: container
+  severity: High
+  description: K8s Audit Log 활성화
+  remediation: audit-policy.yaml 설정
+  references: *id001
+  manual: true

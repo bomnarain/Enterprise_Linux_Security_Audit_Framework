@@ -1,0 +1,10 @@
+- id: AUTH-008
+  title: 패스워드 복잡도
+  module: account
+  severity: High
+  description: Ubuntu는 /etc/pam.d/common-password에 pam_pwquality가 설정되어야 합니다.
+  remediation: |
+    /etc/pam.d/common-password에 pam_pwquality.so 설정
+  command: grep -E 'pam_pwquality|pam_cracklib' /etc/pam.d/common-password 2>/dev/null
+  expect:
+    regex: pam_pwquality|pam_cracklib

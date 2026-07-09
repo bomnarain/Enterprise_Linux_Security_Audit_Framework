@@ -1,0 +1,103 @@
+- id: SRV-001
+  title: telnet 제거
+  module: service
+  severity: High
+  description: telnet 제거 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: telnet 서비스 중지 및 패키지 제거
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  command: systemctl is-active telnet 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown
+- id: SRV-002
+  title: rsh 제거
+  module: service
+  severity: High
+  description: rsh 제거 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: rsh 서비스 중지 및 패키지 제거
+  references: *id001
+  command: systemctl is-active rsh 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown
+- id: SRV-003
+  title: rexec 제거
+  module: service
+  severity: High
+  description: rexec 제거 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: rexec 서비스 중지 및 패키지 제거
+  references: *id001
+  command: systemctl is-active rexec 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown
+- id: SRV-004
+  title: talk 제거
+  module: service
+  severity: High
+  description: talk 제거 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: talk 서비스 중지 및 패키지 제거
+  references: *id001
+  command: systemctl is-active talk 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown
+- id: SRV-005
+  title: tftp 제거
+  module: service
+  severity: High
+  description: tftp 제거 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: tftp 서비스 중지 및 패키지 제거
+  references: *id001
+  command: systemctl is-active tftp 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown
+- id: SRV-006
+  title: ftp 사용 여부
+  module: service
+  severity: Medium
+  description: ftp 사용 여부 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: ftp 서비스 중지 및 패키지 제거
+  references: *id001
+  command: systemctl is-active ftp 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown
+- id: SRV-007
+  title: finger 제거
+  module: service
+  severity: High
+  description: finger 제거 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: finger 서비스 중지 및 패키지 제거
+  references: *id001
+  command: systemctl is-active finger 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown
+- id: SRV-008
+  title: NIS 제거
+  module: service
+  severity: High
+  description: NIS 제거 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: ypbind 서비스 중지 및 패키지 제거
+  references: *id001
+  command: systemctl is-active ypbind 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown
+- id: SRV-009
+  title: avahi 제거
+  module: service
+  severity: High
+  description: avahi 제거 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: avahi-daemon 서비스 중지 및 패키지 제거
+  references: *id001
+  command: systemctl is-active avahi-daemon 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown
+- id: SRV-010
+  title: cups 제거
+  module: service
+  severity: High
+  description: cups 제거 — 불필요한 레거시 서비스는 비활성화/제거해야 합니다.
+  remediation: cups 서비스 중지 및 패키지 제거
+  references: *id001
+  command: systemctl is-active cups 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)inactive|failed|unknown

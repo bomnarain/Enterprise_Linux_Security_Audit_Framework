@@ -1,0 +1,53 @@
+- id: CRON-001
+  title: cron 권한
+  module: cron
+  severity: High
+  description: /etc/crontab 및 cron 디렉터리 권한 확인
+  remediation: chmod 600 /etc/crontab
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  command: stat -c '%a' /etc/crontab 2>/dev/null
+  expect:
+    regex: ^600$
+- id: CRON-002
+  title: at 권한
+  module: cron
+  severity: Medium
+  description: at 서비스 접근 권한 제한
+  remediation: /etc/at.allow 설정
+  references: *id001
+  command: test -f /etc/at.allow -o -f /etc/at.deny; echo $?
+  expect:
+    equals: '0'
+- id: CRON-003
+  title: cron.allow
+  module: cron
+  severity: High
+  description: cron.allow로 cron 접근 제한
+  remediation: /etc/cron.allow 설정
+  references: *id001
+  command: test -f /etc/cron.allow -o -f /etc/cron.deny; echo $?
+  expect:
+    equals: '0'
+- id: CRON-004
+  title: cron.d
+  module: cron
+  severity: Medium
+  description: /etc/cron.d 파일 권한 확인
+  remediation: cron.d 내 파일 640 이하
+  references: *id001
+  command: find /etc/cron.d -type f -perm /037 2>/dev/null | wc -l
+  expect:
+    equals: '0'
+- id: CRON-005
+  title: root cron
+  module: cron
+  severity: Medium
+  description: root crontab 내용 검토
+  remediation: crontab -l 검토
+  references: *id001
+  command: crontab -l -u root 2>/dev/null | wc -l
+  expect:
+    regex: ^[0-9]+$

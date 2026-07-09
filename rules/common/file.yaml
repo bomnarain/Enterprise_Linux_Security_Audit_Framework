@@ -1,0 +1,147 @@
+- id: FILE-001
+  title: /etc/passwd 권한
+  module: filesystem
+  severity: High
+  description: /etc/passwd 권한은 644 이하여야 합니다.
+  remediation: chmod 644 /etc/passwd
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  command: stat -c '%a' /etc/passwd 2>/dev/null
+  expect:
+    regex: ^644$
+- id: FILE-002
+  title: /etc/shadow 권한
+  module: filesystem
+  severity: High
+  description: /etc/shadow 파일은 root만 읽을 수 있어야 합니다.
+  remediation: chmod 400 /etc/shadow && chown root:root /etc/shadow
+  references: *id001
+- id: FILE-003
+  title: /etc/group 권한
+  module: filesystem
+  severity: Medium
+  description: /etc/group 권한은 644 이하여야 합니다.
+  remediation: chmod 644 /etc/group
+  references: *id001
+  command: stat -c '%a' /etc/group 2>/dev/null
+  expect:
+    regex: ^644$
+- id: FILE-004
+  title: /etc/gshadow 권한
+  module: filesystem
+  severity: High
+  description: /etc/gshadow 권한은 640 이하여야 합니다.
+  remediation: chmod 640 /etc/gshadow
+  references: *id001
+  command: stat -c '%a' /etc/gshadow 2>/dev/null
+  expect:
+    regex: ^640$
+- id: FILE-005
+  title: passwd owner=root
+  module: filesystem
+  severity: Medium
+  description: /etc/passwd 소유자는 root여야 합니다.
+  remediation: chown root:root /etc/passwd
+  references: *id001
+  command: stat -c '%U' /etc/passwd 2>/dev/null
+  expect:
+    equals: root
+- id: FILE-006
+  title: shadow owner=root
+  module: filesystem
+  severity: High
+  description: /etc/shadow 소유자는 root여야 합니다.
+  remediation: chown root:root /etc/shadow
+  references: *id001
+  command: stat -c '%U' /etc/shadow 2>/dev/null
+  expect:
+    equals: root
+- id: FILE-007
+  title: world writable 파일
+  module: filesystem
+  severity: High
+  description: world writable 파일이 없어야 합니다.
+  remediation: find / -xdev -type f -perm -0002 검토 후 권한 수정
+  references: *id001
+  command: find /tmp /var/tmp /dev/shm -xdev -type f -perm -0002 2>/dev/null | wc
+    -l
+  expect:
+    equals: '0'
+- id: FILE-008
+  title: world writable directory
+  module: filesystem
+  severity: High
+  description: 불필요한 world writable 디렉터리가 없어야 합니다.
+  remediation: find 결과 검토 후 chmod o-w 적용
+  references: *id001
+  command: find /tmp /var/tmp -xdev -type d -perm -0002 ! -perm -1000 2>/dev/null
+    | wc -l
+  expect:
+    equals: '0'
+- id: FILE-009
+  title: SUID 파일
+  module: filesystem
+  severity: High
+  description: 불필요한 SUID 파일을 제거해야 합니다.
+  remediation: find / -perm -4000 검토 후 불필요 SUID 제거
+  references: *id001
+  manual: true
+- id: FILE-010
+  title: SGID 파일
+  module: filesystem
+  severity: Medium
+  description: 불필요한 SGID 파일을 제거해야 합니다.
+  remediation: find / -perm -2000 검토 후 불필요 SGID 제거
+  references: *id001
+  manual: true
+- id: FILE-011
+  title: Sticky Bit
+  module: filesystem
+  severity: Medium
+  description: /tmp, /var/tmp에 sticky bit가 설정되어야 합니다.
+  remediation: chmod +t /tmp /var/tmp
+  references: *id001
+  command: stat -c '%a' /tmp 2>/dev/null
+  expect:
+    regex: ^1[0-7][0-7][0-7]$
+- id: FILE-012
+  title: umask
+  module: filesystem
+  severity: Low
+  description: 기본 umask가 027 이하여야 합니다.
+  remediation: /etc/profile 또는 /etc/bashrc에 umask 027 설정
+  references: *id001
+  command: grep -E '^[[:space:]]*umask' /etc/profile /etc/bashrc 2>/dev/null | tail
+    -1
+  expect:
+    regex: umask
+- id: FILE-013
+  title: hidden file
+  module: filesystem
+  severity: Low
+  description: 시스템 디렉터리 내 의심 hidden 파일을 검토합니다.
+  remediation: 불필요한 . 파일/디렉터리 제거
+  references: *id001
+  manual: true
+- id: FILE-014
+  title: orphan file
+  module: filesystem
+  severity: Low
+  description: 소유자 없는(orphan) 파일을 검토합니다.
+  remediation: find / -nouser -o -nogroup 결과 조치
+  references: *id001
+  command: find /tmp /var/tmp -xdev \( -nouser -o -nogroup \) 2>/dev/null | wc -l
+  expect:
+    equals: '0'
+- id: FILE-015
+  title: unowned file
+  module: filesystem
+  severity: Medium
+  description: 소유자/그룹이 없는 파일을 제거하거나 소유권을 수정합니다.
+  remediation: nouser/nogroup 파일 chown 또는 삭제
+  references: *id001
+  command: find /etc /var -xdev \( -nouser -o -nogroup \) 2>/dev/null | wc -l
+  expect:
+    equals: '0'

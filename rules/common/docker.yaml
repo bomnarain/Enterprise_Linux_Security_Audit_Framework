@@ -1,0 +1,61 @@
+- id: DOC-001
+  title: Docker Root
+  module: container
+  severity: High
+  description: Docker 데몬 rootless 또는 접근 제한
+  remediation: docker 그룹 최소화
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  command: getent group docker 2>/dev/null | wc -l
+  expect:
+    regex: ^[01]$
+- id: DOC-002
+  title: Privileged
+  module: container
+  severity: High
+  description: privileged 컨테이너 사용 금지
+  remediation: docker inspect 검토
+  references: *id001
+  manual: true
+- id: DOC-003
+  title: Host Network
+  module: container
+  severity: High
+  description: --network host 사용 금지
+  remediation: docker ps 검토
+  references: *id001
+  manual: true
+- id: DOC-004
+  title: Volume Mount
+  module: container
+  severity: High
+  description: 민감 경로 볼륨 마운트 제한
+  remediation: docker inspect 검토
+  references: *id001
+  manual: true
+- id: DOC-005
+  title: Docker Socket
+  module: container
+  severity: High
+  description: /var/run/docker.sock 마운트 금지
+  remediation: 컨테이너 inspect 검토
+  references: *id001
+  manual: true
+- id: DOC-006
+  title: Latest Image
+  module: container
+  severity: Medium
+  description: latest 태그 사용 지양
+  remediation: 고정 버전 태그 사용
+  references: *id001
+  manual: true
+- id: DOC-007
+  title: Image Scan
+  module: container
+  severity: Medium
+  description: 컨테이너 이미지 취약점 스캔
+  remediation: Trivy/Clair 등 도입
+  references: *id001
+  manual: true

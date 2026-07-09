@@ -1,0 +1,11 @@
+- id: AUTH-013
+  title: 로그인 실패 잠금
+  module: account
+  severity: High
+  description: RHEL 9+는 pam_faillock 및 /etc/security/faillock.conf 설정을 확인합니다.
+  remediation: |
+    /etc/security/faillock.conf deny=5, unlock_time=900 설정
+    /etc/pam.d/system-auth에 pam_faillock 설정
+  command: test -f /etc/security/faillock.conf && grep -E '^deny' /etc/security/faillock.conf 2>/dev/null | head -1
+  expect:
+    regex: deny

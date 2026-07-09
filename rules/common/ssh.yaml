@@ -1,0 +1,158 @@
+- id: SSH-001
+  title: PermitRootLogin=no
+  module: network
+  severity: High
+  description: SSH root 직접 로그인을 금지해야 합니다.
+  remediation: sshd_config PermitRootLogin no
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  command: grep -iE '^PermitRootLogin[[:space:]]' /etc/ssh/sshd_config 2>/dev/null
+    | tail -1 | awk '{print $2}'
+  expect:
+    regex: (?i)^no$
+- id: SSH-002
+  title: PasswordAuthentication=no 권장
+  module: network
+  severity: High
+  description: SSH 패스워드 인증 비활성화를 권장합니다.
+  remediation: sshd_config PasswordAuthentication no (키 기반 인증 사용)
+  references: *id001
+  command: grep -iE '^PasswordAuthentication[[:space:]]' /etc/ssh/sshd_config 2>/dev/null
+    | tail -1 | awk '{print $2}'
+  expect:
+    regex: (?i)^no$
+- id: SSH-003
+  title: Protocol 2 사용
+  module: network
+  severity: Medium
+  description: SSH Protocol 2만 사용해야 합니다.
+  remediation: sshd_config Protocol 2 설정
+  references: *id001
+- id: SSH-004
+  title: X11Forwarding 비활성
+  module: network
+  severity: Medium
+  description: X11 포워딩을 비활성화해야 합니다.
+  remediation: sshd_config X11Forwarding no
+  references: *id001
+  command: grep -iE '^X11Forwarding[[:space:]]' /etc/ssh/sshd_config 2>/dev/null |
+    tail -1 | awk '{print $2}'
+  expect:
+    regex: (?i)^no$
+- id: SSH-005
+  title: AllowUsers 설정
+  module: network
+  severity: Medium
+  description: 허용 사용자를 제한하는 AllowUsers 설정을 권장합니다.
+  remediation: sshd_config AllowUsers 설정
+  references: *id001
+  manual: true
+- id: SSH-006
+  title: DenyUsers 설정
+  module: network
+  severity: Medium
+  description: 차단 사용자 DenyUsers 설정을 검토합니다.
+  remediation: sshd_config DenyUsers 설정
+  references: *id001
+  manual: true
+- id: SSH-007
+  title: MaxAuthTries
+  module: network
+  severity: Medium
+  description: SSH 인증 시도 횟수를 제한해야 합니다.
+  remediation: sshd_config MaxAuthTries 4 이하 설정
+  references: *id001
+  command: grep -iE '^MaxAuthTries[[:space:]]' /etc/ssh/sshd_config 2>/dev/null |
+    tail -1 | awk '{print $2}'
+  expect:
+    regex: ^[1-4]$
+- id: SSH-008
+  title: LoginGraceTime
+  module: network
+  severity: Low
+  description: 로그인 유예 시간을 제한해야 합니다.
+  remediation: sshd_config LoginGraceTime 60 이하 설정
+  references: *id001
+  command: grep -iE '^LoginGraceTime[[:space:]]' /etc/ssh/sshd_config 2>/dev/null
+    | tail -1 | awk '{print $2}'
+  expect:
+    regex: ^[0-9]+$
+- id: SSH-009
+  title: Idle Timeout
+  module: network
+  severity: Low
+  description: SSH 유휴 세션 타임아웃을 설정해야 합니다.
+  remediation: ClientAliveInterval 300, ClientAliveCountMax 0 설정
+  references: *id001
+  command: grep -iE '^ClientAliveInterval[[:space:]]' /etc/ssh/sshd_config 2>/dev/null
+    | tail -1 | awk '{print $2}'
+  expect:
+    regex: ^[0-9]+$
+- id: SSH-010
+  title: Banner 설정
+  module: network
+  severity: Low
+  description: SSH 접속 시 법적 고지 배너를 표시해야 합니다.
+  remediation: sshd_config Banner /etc/issue.net 설정
+  references: *id001
+  command: grep -iE '^Banner[[:space:]]' /etc/ssh/sshd_config 2>/dev/null | tail -1
+    | awk '{print $2}'
+  expect:
+    regex: ^/.+
+- id: SSH-011
+  title: Ciphers 제한
+  module: network
+  severity: High
+  description: 취약한 SSH Cipher를 제한해야 합니다.
+  remediation: sshd_config Ciphers 강력 알고리즘만 허용
+  references: *id001
+  command: grep -iE '^Ciphers[[:space:]]' /etc/ssh/sshd_config 2>/dev/null | tail
+    -1 | awk '{print $2}'
+  expect:
+    not_contains: 3des-cbc
+- id: SSH-012
+  title: MACs 제한
+  module: network
+  severity: High
+  description: 취약한 MAC 알고리즘을 제한해야 합니다.
+  remediation: sshd_config MACs 강력 알고리즘만 허용
+  references: *id001
+  command: grep -iE '^MACs[[:space:]]' /etc/ssh/sshd_config 2>/dev/null | tail -1
+    | awk '{print $2}'
+  expect:
+    regex: .
+- id: SSH-013
+  title: KexAlgorithms 제한
+  module: network
+  severity: Medium
+  description: 취약한 키 교환 알고리즘을 제한해야 합니다.
+  remediation: sshd_config KexAlgorithms 강력 알고리즘만 허용
+  references: *id001
+  command: grep -iE '^KexAlgorithms[[:space:]]' /etc/ssh/sshd_config 2>/dev/null |
+    tail -1 | awk '{print $2}'
+  expect:
+    regex: .
+- id: SSH-014
+  title: PermitEmptyPasswords=no
+  module: network
+  severity: High
+  description: 빈 패스워드 로그인을 금지해야 합니다.
+  remediation: sshd_config PermitEmptyPasswords no
+  references: *id001
+  command: grep -iE '^PermitEmptyPasswords[[:space:]]' /etc/ssh/sshd_config 2>/dev/null
+    | tail -1 | awk '{print $2}'
+  expect:
+    regex: (?i)^no$
+- id: SSH-015
+  title: IgnoreRhosts=yes
+  module: network
+  severity: Medium
+  description: rhosts 인증을 무시해야 합니다.
+  remediation: sshd_config IgnoreRhosts yes
+  references: *id001
+  command: grep -iE '^IgnoreRhosts[[:space:]]' /etc/ssh/sshd_config 2>/dev/null |
+    tail -1 | awk '{print $2}'
+  expect:
+    regex: (?i)^yes$

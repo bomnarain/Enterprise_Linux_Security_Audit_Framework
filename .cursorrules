@@ -1,0 +1,46 @@
+# Enterprise Linux Security Audit Framework — Cursor Rules
+
+## 언어 및 스타일
+- Python 3.11 이상 기준으로 작성
+- 타입 힌트(type hints)와 dataclass 적극 사용
+- 함수는 단일 책임 원칙(SRP)을 따른다
+- 테스트 가능한 구조를 유지한다
+
+## Scanner 규칙
+- 모든 Scanner는 BaseScanner를 상속
+- Scanner는 Result 객체만 반환 (check() → Result)
+- 전용 Python Scanner가 없는 룰은 GenericCommandScanner (YAML command/expect)로 처리
+- 새 Python Scanner 추가 시 app/scanner/_bootstrap.py에 eager import 등록 (PyInstaller frozen 빌드 대비)
+
+## 실행 및 I/O
+- print() 사용 금지, logging 사용
+- subprocess.run(..., shell=False)를 기본으로 사용
+- 읽기 전용(Read-Only) 원칙 준수 — 시스템 상태 변경 금지
+
+## 설정 및 데이터
+- 설정값·룰·프로파일은 YAML/JSON에서 로드하고 하드코딩 금지
+- 룰 파일 위치: rules/<os>/ (*.yaml)
+- 프로파일 위치: profiles/ (*.yml)
+
+## 경로 해석 (app/util/paths.py)
+- dev 모드: 프로젝트 루트 기준
+- frozen 모드 (PyInstaller): sys._MEIPASS 내장 + 바이너리 옆 외부 디렉터리 우선
+- output/, logs/는 항상 바이너리(또는 main.py) 옆에 생성
+- 경로 하드코딩 금지 — resolve_resource_dir(), resolve_runtime_dir() 사용
+
+## 리포팅
+- HTML: Jinja2 (app/template/report.html.j2)
+- Markdown, JSON 리포트 병행 지원
+- AuditReport / Result 모델을 통해 데이터 전달
+
+## 빌드 및 배포
+- 단일 바이너리: sec_audit.spec (PyInstaller one-file)
+- 빌드 스크립트: scripts/build_linux.sh
+- 빌드 의존성: requirements-build.txt (PyInstaller)
+- 런타임 의존성: requirements.txt (PyYAML, Jinja2)
+- 대상 서버에 Python 설치 불필요 — dist/sec_audit 만 배포
+
+## OS 지원
+- ubuntu, debian, rocky, rhel (AlmaLinux → rocky 룰셋)
+- OS 감지: app/util/os_detect.py (/etc/os-release)
+- root 권한 권장: app/util/privilege.py

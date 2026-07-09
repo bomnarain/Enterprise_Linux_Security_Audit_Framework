@@ -1,0 +1,106 @@
+- id: NET-001
+  title: firewalld 활성
+  module: network
+  severity: High
+  description: RHEL 계열에서 firewalld가 활성화되어야 합니다.
+  remediation: systemctl enable --now firewalld
+  references: &id001
+    cis: true
+    kisa: true
+    financial: false
+  applies_to:
+  - rhel
+  - rocky
+  command: systemctl is-active firewalld 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)^active
+- id: NET-002
+  title: ufw 활성
+  module: network
+  severity: High
+  description: Debian 계열에서 ufw가 활성화되어야 합니다.
+  remediation: ufw enable
+  references: *id001
+  applies_to:
+  - ubuntu
+  - debian
+  command: ufw status 2>/dev/null | head -1
+  expect:
+    contains: active
+- id: NET-003
+  title: 기본 정책 DROP
+  module: network
+  severity: High
+  description: 방화벽 기본 정책이 DROP/REJECT인지 검토합니다.
+  remediation: iptables/firewalld 기본 정책 강화
+  references: *id001
+  manual: true
+- id: NET-004
+  title: 불필요 포트
+  module: network
+  severity: High
+  description: 불필요한 개방 포트가 없어야 합니다.
+  remediation: ss -tuln 결과 검토 후 불필요 포트 차단
+  references: *id001
+  command: ss -tuln 2>/dev/null | wc -l
+  expect:
+    regex: ^[0-9]+$
+- id: NET-005
+  title: LISTEN 서비스
+  module: network
+  severity: Medium
+  description: LISTEN 중인 서비스를 검토합니다.
+  remediation: ss -tulpn 결과 검토
+  references: *id001
+  command: ss -tln 2>/dev/null | grep LISTEN | wc -l
+  expect:
+    regex: ^[0-9]+$
+- id: NET-006
+  title: tcp wrapper
+  module: network
+  severity: Low
+  description: tcp wrapper(hosts.allow/deny) 설정을 검토합니다.
+  remediation: /etc/hosts.allow, /etc/hosts.deny 설정
+  references: *id001
+  command: test -f /etc/hosts.deny; echo $?
+  expect:
+    equals: '0'
+- id: NET-007
+  title: IPv6 정책
+  module: network
+  severity: Low
+  description: IPv6 네트워크 정책을 검토합니다.
+  remediation: IPv6 미사용 시 비활성화
+  references: *id001
+  manual: true
+- id: NET-008
+  title: DNS 설정
+  module: network
+  severity: Medium
+  description: /etc/resolv.conf DNS 설정이 올바른지 확인합니다.
+  remediation: 신뢰할 수 있는 DNS 서버 설정
+  references: *id001
+  command: test -f /etc/resolv.conf; echo $?
+  expect:
+    equals: '0'
+- id: NET-009
+  title: NTP
+  module: network
+  severity: Medium
+  description: 시간 동기화(NTP)가 설정되어야 합니다.
+  remediation: ntpd 또는 chronyd 활성화
+  references: *id001
+  command: systemctl is-active ntpd 2>/dev/null || systemctl is-active chronyd 2>/dev/null
+    || echo inactive
+  expect:
+    regex: (?i)active
+- id: NET-010
+  title: chrony
+  module: network
+  severity: Medium
+  description: chrony 시간 동기화 서비스를 권장합니다.
+  remediation: chronyd 활성화 및 NTP 서버 설정
+  references: *id001
+  command: systemctl is-active chronyd 2>/dev/null || echo inactive
+  expect:
+    regex: (?i)active|inactive

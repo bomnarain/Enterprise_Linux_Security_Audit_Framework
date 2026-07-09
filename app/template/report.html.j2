@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Audit Report — {{ report.hostname }}</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --pass: #22c55e;
+            --fail: #ef4444;
+            --manual: #f59e0b;
+            --high: #ef4444;
+            --medium: #f59e0b;
+            --low: #3b82f6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        .container { max-width: 1100px; margin: 0 auto; }
+        h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+        h2 { font-size: 1.25rem; margin: 2rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+        .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .card .value { font-size: 2rem; font-weight: 700; }
+        .card .label { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+        .score { color: var(--pass); }
+        .severity-high { color: var(--high); }
+        .severity-medium { color: var(--medium); }
+        .severity-low { color: var(--low); }
+        .finding {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--fail);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .finding .title { font-weight: 600; margin-bottom: 0.5rem; }
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-fail { background: #7f1d1d; color: #fecaca; }
+        .badge-high { background: #7f1d1d; color: #fecaca; }
+        .badge-medium { background: #78350f; color: #fde68a; }
+        .badge-low { background: #1e3a5f; color: #bfdbfe; }
+        .detail { margin: 0.5rem 0; font-size: 0.9rem; }
+        .detail code {
+            background: var(--bg);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        .remediation {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+        }
+        .passed-list { list-style: none; }
+        .passed-list li {
+            padding: 0.4rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .passed-list li::before { content: "✓ "; color: var(--pass); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Linux Security Audit Report</h1>
+        <p class="meta">
+            {{ report.hostname }} · {{ report.os_version }} ·
+            Profile: {{ report.profile }} ·
+            {{ report.started_at.strftime('%Y-%m-%d %H:%M UTC') }}
+        </p>
+
+        <div class="dashboard">
+            <div class="card">
+                <div class="value score">{{ score }}%</div>
+                <div class="label">Compliance Score</div>
+            </div>
+            <div class="card">
+                <div class="value severity-high">{{ severity_counts.get('High', 0) }}</div>
+                <div class="label">High</div>
+            </div>
+            <div class="card">
+                <div class="value severity-medium">{{ severity_counts.get('Medium', 0) }}</div>
+                <div class="label">Medium</div>
+            </div>
+            <div class="card">
+                <div class="value severity-low">{{ severity_counts.get('Low', 0) }}</div>
+                <div class="label">Low</div>
+            </div>
+            <div class="card">
+                <div class="value">{{ status_counts.get('PASS', 0) }}</div>
+                <div class="label">Passed</div>
+            </div>
+            <div class="card">
+                <div class="value">{{ status_counts.get('FAIL', 0) }}</div>
+                <div class="label">Failed</div>
+            </div>
+        </div>
+
+        <h2>Failed Checks ({{ failed|length }})</h2>
+        {% for r in failed %}
+        <div class="finding">
+            <div class="title">[{{ r.rule_id }}] {{ r.title }}</div>
+            <span class="badge badge-fail">{{ r.status.value }}</span>
+            <span class="badge badge-{{ r.severity.value|lower }}">{{ r.severity.value }}</span>
+            <div class="detail">Current: <code>{{ r.current_value }}</code></div>
+            <div class="detail">Expected: <code>{{ r.expected_value }}</code></div>
+            {% if r.description %}
+            <div class="detail">{{ r.description }}</div>
+            {% endif %}
+            {% if r.remediation %}
+            <div class="remediation">{{ r.remediation }}</div>
+            {% endif %}
+        </div>
+        {% else %}
+        <p class="meta">No failed checks.</p>
+        {% endfor %}
+
+        <h2>Passed Checks ({{ passed|length }})</h2>
+        <ul class="passed-list">
+            {% for r in passed %}
+            <li>[{{ r.rule_id }}] {{ r.title }}</li>
+            {% else %}
+            <li>No passed checks recorded.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</body>
+</html>

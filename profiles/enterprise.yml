@@ -1,0 +1,16 @@
+name: enterprise
+description: CIS/KISA/금융권 통합 엔터프라이즈 보안 진단 프로파일 (전체 항목)
+modules:
+  - account
+  - network
+  - filesystem
+  - kernel
+  - service
+  - log
+  - package
+  - cron
+  - database
+  - web
+  - container
+  - cloud
+  - financial

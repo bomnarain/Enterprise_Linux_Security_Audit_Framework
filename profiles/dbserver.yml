@@ -1,0 +1,12 @@
+name: dbserver
+description: DB 서버 보안 진단 프로파일
+modules:
+  - account
+  - filesystem
+  - network
+  - kernel
+  - service
+  - log
+  - package
+  - cron
+  - database

@@ -1,0 +1,152 @@
+- id: AUTH-001
+  title: root 원격 로그인 금지
+  module: account
+  severity: High
+  description: root 계정의 SSH 원격 접속을 제한해야 합니다.
+  remediation: sshd_config에서 PermitRootLogin no 설정 후 sshd 재시작
+  references: &id001
+    cis: true
+    kisa: true
+    financial: true
+- id: AUTH-002
+  title: root 비밀번호 정책
+  module: account
+  severity: High
+  description: root 계정 비밀번호 정책이 강화되어야 합니다.
+  remediation: login.defs 및 PAM pwquality 설정 검토
+  references: &id002
+    cis: true
+    kisa: true
+    financial: false
+  command: grep -E '^PASS_MIN_LEN|^PASS_MAX_DAYS' /etc/login.defs 2>/dev/null
+  expect:
+    regex: PASS_MIN_LEN
+- id: AUTH-003
+  title: UID 0 계정 확인
+  module: account
+  severity: High
+  description: UID 0은 root 계정만 존재해야 합니다.
+  remediation: 불필요한 UID 0 계정 제거
+  references: *id001
+  command: 'awk -F: ''($3==0){print $1}'' /etc/passwd | wc -l'
+  expect:
+    equals: '1'
+- id: AUTH-004
+  title: 불필요 계정 삭제
+  module: account
+  severity: Medium
+  description: 불필요한 시스템 계정을 제거해야 합니다.
+  remediation: 미사용 계정 식별 후 userdel 또는 계정 잠금
+  references: *id002
+  manual: true
+- id: AUTH-005
+  title: 휴면계정 잠금
+  module: account
+  severity: Medium
+  description: 장기 미사용 계정을 잠금 처리해야 합니다.
+  remediation: lastlog/chage 기반 휴면 계정 잠금 정책 적용
+  references: *id001
+  manual: true
+- id: AUTH-006
+  title: shell 없는 계정 확인
+  module: account
+  severity: Low
+  description: 로그인 불가 계정은 /sbin/nologin 또는 /bin/false 셸을 사용해야 합니다.
+  remediation: 불필요한 로그인 가능 계정에 nologin 셸 적용
+  references: *id002
+  command: 'awk -F: ''($3>=1000 && $7!~/nologin|false/){print $1}'' /etc/passwd |
+    wc -l'
+  expect:
+    regex: ^[0-9]+$
+- id: AUTH-007
+  title: 패스워드 최소길이
+  module: account
+  severity: High
+  description: 패스워드 최소 길이는 8자 이상이어야 합니다.
+  remediation: /etc/login.defs PASS_MIN_LEN 8 이상 설정
+  references: *id001
+  command: grep -E '^PASS_MIN_LEN' /etc/login.defs | awk '{print $2}'
+  expect:
+    ge: 8
+- id: AUTH-008
+  title: 패스워드 복잡도
+  module: account
+  severity: High
+  description: 패스워드 복잡도 정책(PAM pwquality)이 적용되어야 합니다.
+  remediation: /etc/pam.d/system-auth 또는 common-password에 pam_pwquality 설정
+  references: *id001
+  command: grep -r pwquality /etc/pam.d/ 2>/dev/null | head -1
+  expect:
+    regex: pam_pwquality|pam_cracklib
+- id: AUTH-009
+  title: Password History
+  module: account
+  severity: Medium
+  description: 이전 패스워드 재사용을 제한해야 합니다.
+  remediation: PAM remember 옵션 설정 (remember=5 이상)
+  references: *id002
+  command: grep -r remember /etc/pam.d/ 2>/dev/null | head -1
+  expect:
+    regex: remember
+- id: AUTH-010
+  title: Password Max Days
+  module: account
+  severity: Medium
+  description: 패스워드 최대 사용 기간을 설정해야 합니다.
+  remediation: /etc/login.defs PASS_MAX_DAYS 90 이하 설정
+  references: *id001
+  command: grep -E '^PASS_MAX_DAYS' /etc/login.defs | awk '{print $2}'
+  expect:
+    all_of:
+    - ge: 1
+    - le: 90
+- id: AUTH-011
+  title: Password Min Days
+  module: account
+  severity: Low
+  description: 패스워드 최소 사용 기간을 설정해야 합니다.
+  remediation: /etc/login.defs PASS_MIN_DAYS 1 이상 설정
+  references: *id002
+  command: grep -E '^PASS_MIN_DAYS' /etc/login.defs | awk '{print $2}'
+  expect:
+    ge: 1
+- id: AUTH-012
+  title: Password Warning
+  module: account
+  severity: Low
+  description: 패스워드 만료 경고 기간을 설정해야 합니다.
+  remediation: /etc/login.defs PASS_WARN_AGE 7 이상 설정
+  references: *id002
+  command: grep -E '^PASS_WARN_AGE' /etc/login.defs | awk '{print $2}'
+  expect:
+    ge: 7
+- id: AUTH-013
+  title: 로그인 실패 잠금
+  module: account
+  severity: High
+  description: 로그인 실패 시 계정 잠금 정책이 적용되어야 합니다.
+  remediation: pam_faillock 또는 pam_tally2 설정
+  references: *id001
+  command: grep -rE 'faillock|tally2' /etc/pam.d/ 2>/dev/null | head -1
+  expect:
+    regex: pam_faillock|pam_tally
+- id: AUTH-014
+  title: PAM 설정
+  module: account
+  severity: Medium
+  description: PAM 설정 파일이 존재하고 올바르게 구성되어야 합니다.
+  remediation: /etc/pam.d/ 설정 검토 및 CIS/KISA 기준 적용
+  references: *id002
+  command: test -d /etc/pam.d && ls /etc/pam.d | wc -l
+  expect:
+    regex: ^[1-9]
+- id: AUTH-015
+  title: sudo 권한 최소화
+  module: account
+  severity: High
+  description: sudo 권한은 최소한의 관리자에게만 부여해야 합니다.
+  remediation: /etc/sudoers 및 /etc/sudoers.d/ 최소 권한 원칙 적용
+  references: *id001
+  command: grep -v '^#' /etc/sudoers 2>/dev/null | grep -c ALL
+  expect:
+    regex: ^[0-9]+$
